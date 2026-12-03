@@ -1,15 +1,14 @@
 <?php
 session_start();
-
+ require_once '../../bd/conecao_db.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['mail']) && !empty($_POST['pass'])) {
-    require_once '../../bd/conecao_db.php';
+   
 
     $mail = trim($_POST['mail']);
     $pass = $_POST['pass'];
 
     try {
-        $sql = "SELECT * FROM oficinas WHERE mail = :mail LIMIT 1";
-        $stmt = $pdo->prepare($sql);
+         $stmt = $pdo->prepare("SELECT * FROM oficinas WHERE mail = :mail LIMIT 1");
         $stmt->execute([
             ':mail' => $mail,
         ]);
