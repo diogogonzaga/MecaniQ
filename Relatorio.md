@@ -64,6 +64,7 @@
 - Adição de Swal Fires
 - Otimização da procura de oficinas
 
-26 novembro
+3 dezembro
 --
-- 
+- Foram criadas as componentes ("footer" e "header")
+- Fortificamos o código contra SQL injections
