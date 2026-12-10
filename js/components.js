@@ -34,5 +34,55 @@ function carregarHeader() {
         .catch(error => console.error('Erro ao carregar header:', error));
 }
 
+function configurarBotoesHeader() {
+  const pathname = window.location.pathname.toLowerCase();
+  const naPaginaPerfil =
+    pathname.includes('/account/login/perfil_oficina.html') ||
+    pathname.includes('/account/login/perfil_oficina.php');
+
+  const btnLogin = document.getElementById('account');
+  const btnCriarConta = document.getElementById('account_conta');
+  const btnLogout = document.getElementById('btn-logout');
+
+  if (!btnLogout) return;
+
+  if (naPaginaPerfil) {
+    if (btnLogin) btnLogin.style.display = 'none';
+    if (btnCriarConta) btnCriarConta.style.display = 'none';
+    btnLogout.style.display = '';
+
+    if (!btnLogout.dataset.bound) {
+      btnLogout.dataset.bound = '1';
+      btnLogout.addEventListener('click', async () => {
+        try {
+          await fetch('/MecaniQ/api/logout.php', {
+            method: 'POST',
+            credentials: 'same-origin'
+          });
+        } finally {
+          window.location.href = '/MecaniQ/account/login/index.html';
+        }
+      });
+    }
+  } else {
+    if (btnLogin) btnLogin.style.display = '';
+    if (btnCriarConta) btnCriarConta.style.display = '';
+    btnLogout.style.display = 'none';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  configurarBotoesHeader();
+
+  const headerContainer = document.getElementById('header');
+  if (headerContainer) {
+    const observer = new MutationObserver(() => {
+      configurarBotoesHeader();
+    });
+    observer.observe(headerContainer, { childList: true, subtree: true });
+  }
+});
+
 carregarFooter();
 carregarHeader();
+configurarBotoesHeader();

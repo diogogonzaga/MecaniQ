@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerir Conta - MecaniQ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/MecaniQ/css/style.css">
+</head>
+<body class="bg-light">
+    <div id="header"></div>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="bi bi-pencil-square text-primary me-2"></i>Editar Dados da Oficina
+                        </h4>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <div id="alert-box"></div>
+
+                        <form id="form-atualizar">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="name" class="form-label">
+                                        <i class="bi bi-shop me-1 text-secondary"></i>Nome da Oficina
+                                    </label>
+                                    <input type="text" class="form-control" id="name" name="name" maxlength="30" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="mail" class="form-label">
+                                        <i class="bi bi-envelope me-1 text-secondary"></i>E-mail
+                                    </label>
+                                    <input type="email" class="form-control" id="mail" name="mail" maxlength="50" required>
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="address" class="form-label">
+                                        <i class="bi bi-geo-alt me-1 text-secondary"></i>Morada
+                                    </label>
+                                    <input type="text" class="form-control" id="address" name="address" maxlength="100" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="telefone" class="form-label">
+                                        <i class="bi bi-telephone me-1 text-secondary"></i>Telefone
+                                    </label>
+                                    <input type="text" class="form-control" id="telefone" name="telefone" maxlength="9" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="dias_disponiveis" class="form-label">
+                                        <i class="bi bi-calendar-week me-1 text-secondary"></i>Dias Disponíveis
+                                    </label>
+                                    <input type="text" class="form-control" id="dias_disponiveis" name="dias_disponiveis" maxlength="50" required
+                                           placeholder="Ex.: Seg a Sex">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="hora_abertura" class="form-label">
+                                        <i class="bi bi-clock me-1 text-secondary"></i>Hora de Abertura
+                                    </label>
+                                    <input type="time" class="form-control" id="hora_abertura" name="hora_abertura" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="hora_fecho" class="form-label">
+                                        <i class="bi bi-clock-history me-1 text-secondary"></i>Hora de Fecho
+                                    </label>
+                                    <input type="time" class="form-control" id="hora_fecho" name="hora_fecho" required>
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="nova_pass" class="form-label">
+                                        <i class="bi bi-lock me-1 text-secondary"></i>Nova Password <span class="text-muted">(opcional)</span>
+                                    </label>
+                                    <input type="password" class="form-control" id="nova_pass" name="nova_pass"
+                                           placeholder="Deixe em branco para manter a password atual">
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2 mt-4">
+                                <a href="index.php" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left me-1"></i>Voltar
+                                </a>
+                                <button type="submit" id="btn-guardar" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-1"></i>Guardar Alterações
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Zona de apagar conta -->
+                <div class="card border-danger shadow-sm">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-exclamation-octagon me-2"></i>Apagar Conta
+                        </h5>
+                    </div>
+                    <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                        <div>
+                            <p class="mb-0 text-muted">
+                                Esta ação remove permanentemente o registo da oficina da base de dados e não pode ser anulada.
+                            </p>
+                        </div>
+                        <button type="button" id="btn-apagar" class="btn btn-danger">
+                            <i class="bi bi-trash3 me-1"></i>Apagar Conta
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/MecaniQ/js/components.js"></script>
+    <script src="/MecaniQ/js/swalfire.js"></script>
+    <script src="/MecaniQ/js/script.js"></script>
+
+    <script>
+        const API_URL = '/MecaniQ/account/login/perfil_oficina_2.php';
+        const LOGIN_URL = '/MecaniQ/login/index.php';
+
+        function mostrarAlerta(tipo, mensagem) {
+            const box = document.getElementById('alert-box');
+            const icone = tipo === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+            box.innerHTML = `
+                <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
+                    <i class="bi ${icone} me-2"></i>${mensagem}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+
+        function escaparHtml(texto) {
+            const div = document.createElement('div');
+            div.textContent = texto ?? '';
+            return div.innerHTML;
+        }
+
+        async function carregarPerfil() {
+            try {
+                const resp = await fetch(API_URL, {
+                    method: 'GET',
+                    credentials: 'same-origin'
+                });
+
+                if (resp.status === 401) {
+                    window.location.href = LOGIN_URL;
+                    return;
+                }
+
+                const data = await resp.json();
+                if (!resp.ok || !data.ok) {
+                    mostrarAlerta('danger', escaparHtml(data.mensagem || 'Erro ao carregar dados.'));
+                    return;
+                }
+
+                const o = data.oficina;
+                document.getElementById('name').value = o.name ?? '';
+                document.getElementById('mail').value = o.mail ?? '';
+                document.getElementById('address').value = o.address ?? '';
+                document.getElementById('telefone').value = o.telefone ?? '';
+                document.getElementById('dias_disponiveis').value = o.dias_disponiveis ?? '';
+                document.getElementById('hora_abertura').value = (o.hora_abertura ?? '').slice(0, 5);
+                document.getElementById('hora_fecho').value = (o.hora_fecho ?? '').slice(0, 5);
+                document.title = `Gerir Conta - ${o.name}`;
+            } catch (err) {
+                mostrarAlerta('danger', 'Não foi possível comunicar com o servidor.');
+            }
+        }
+
+        document.getElementById('form-atualizar').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-guardar');
+            btn.disabled = true;
+
+            const payload = {
+                acao: 'atualizar',
+                name: document.getElementById('name').value.trim(),
+                mail: document.getElementById('mail').value.trim(),
+                address: document.getElementById('address').value.trim(),
+                telefone: document.getElementById('telefone').value.trim(),
+                dias_disponiveis: document.getElementById('dias_disponiveis').value.trim(),
+                hora_abertura: document.getElementById('hora_abertura').value,
+                hora_fecho: document.getElementById('hora_fecho').value,
+                nova_pass: document.getElementById('nova_pass').value
+            };
+
+            try {
+                const resp = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(payload)
+                });
+
+                if (resp.status === 401) {
+                    window.location.href = LOGIN_URL;
+                    return;
+                }
+
+                const data = await resp.json();
+                if (resp.ok && data.ok) {
+                    document.getElementById('nova_pass').value = '';
+                    document.title = `Gerir Conta - ${payload.name}`;
+                    mostrarAlerta('success', escaparHtml(data.mensagem || 'Dados atualizados com sucesso!'));
+                } else {
+                    mostrarAlerta('danger', escaparHtml(data.mensagem || 'Erro ao guardar alterações.'));
+                }
+            } catch (err) {
+                mostrarAlerta('danger', 'Erro de rede ao guardar alterações.');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('btn-apagar').addEventListener('click', async () => {
+            const confirmacao = await Swal.fire({
+                title: 'Apagar conta?',
+                text: 'Esta ação remove permanentemente o registo da oficina e não pode ser anulada.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonText: 'Cancelar',
+                confirmButtonText: 'Sim, apagar'
+            });
+
+            if (!confirmacao.isConfirmed) return;
+
+            try {
+                const resp = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ acao: 'apagar' })
+                });
+
+                const data = await resp.json();
+                if (resp.ok && data.ok) {
+                    window.location.href = data.redirect || `${LOGIN_URL}?conta_apagada=1`;
+                } else {
+                    mostrarAlerta('danger', escaparHtml(data.mensagem || 'Erro ao apagar a conta.'));
+                }
+            } catch (err) {
+                mostrarAlerta('danger', 'Erro de rede ao apagar a conta.');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', carregarPerfil);
+    </script>
+</body>
+</html>
