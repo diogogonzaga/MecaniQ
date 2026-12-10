@@ -173,6 +173,7 @@ $horaFechoVal = substr((string) $oficina['hora_fecho'], 0, 5);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
+    <div id="header"></div>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
         <div class="container">
             <a class="navbar-brand" href="index.php">
@@ -322,7 +323,11 @@ $horaFechoVal = substr((string) $oficina['hora_fecho'], 0, 5);
             </div>
         </div>
     </div>
-
+<div id="footer"></div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+ <script src="/MecaniQ/js/components.js"></script>
+<script src="/MecaniQ/js/swalfire.js"></script>
+<script src="/MecaniQ/js/script.js"></script>
 </body>
 </html>

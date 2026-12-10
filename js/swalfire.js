@@ -38,13 +38,7 @@ html: "Esta página é apenas para oficinas.<br>Deseja prosseguir?",
 }
 
 
-// Script para os alertas bonitos 
-
-
-
-
-
-
+// Script para os alertas bonitos
 
 function Termos() {
     Swal.fire({
