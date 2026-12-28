@@ -258,6 +258,12 @@
         });
 
         document.addEventListener('DOMContentLoaded', carregarPerfil);
+
+        window.addEventListener('pageshow', (event) => {
+  if (event.persisted) {
+    carregarPerfil();
+  }
+});
     </script>
 </body>
 </html>

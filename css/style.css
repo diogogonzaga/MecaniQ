@@ -83,6 +83,39 @@ main {
   background-color: var(--primary);
 }
 
+#btn-logout {
+  /* Estilo base alinhado com os outros botões */
+  display: inline-flex; /* ou mantenha o display: none no HTML até o JS mostrar */
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 8px; /* Mesmo arredondamento do "Criar Conta" */
+  cursor: pointer;
+  
+  /* Cores neutras no estado normal */
+  background-color: transparent;
+  color: #475569; /* Mesmo tom de cinza-azulado do "Login" */
+  border: 1px solid #cbd5e1;
+  
+  /* Transição suave */
+  transition: all 0.2s ease-in-out;
+}
+
+/* Efeito ao passar o rato (indica ação de saída) */
+#btn-logout:hover {
+  background-color: #fef2f2; /* Fundo vermelho muito suave */
+  color: #dc2626;            /* Texto vermelho */
+  border-color: #fca5a5;     /* Borda vermelha suave */
+}
+
+/* Efeito ao clicar */
+#btn-logout:active {
+  transform: scale(0.97);
+}
+
 .nav-btn-primary:hover {
   background-color: var(--primary-hover);
 }

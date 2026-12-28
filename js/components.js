@@ -40,16 +40,34 @@ function configurarBotoesHeader() {
     pathname.includes('/account/login/perfil_oficina.html') ||
     pathname.includes('/account/login/perfil_oficina.php');
 
+  const header = document.getElementById('header');
   const btnLogin = document.getElementById('account');
   const btnCriarConta = document.getElementById('account_conta');
   const btnLogout = document.getElementById('btn-logout');
 
+  const btnInicio =
+    document.getElementById('btn-inicio') ||
+    (header
+      ? Array.from(header.querySelectorAll('a, button')).find((el) => {
+          const texto = el.textContent.trim().toLowerCase();
+          return texto === 'início' || texto === 'inicio';
+        })
+      : null);
+
   if (!btnLogout) return;
+
+  const alvoInicio = btnInicio?.closest('li') || btnInicio;
 
   if (naPaginaPerfil) {
     if (btnLogin) btnLogin.style.display = 'none';
     if (btnCriarConta) btnCriarConta.style.display = 'none';
-    btnLogout.style.display = '';
+    if (alvoInicio) alvoInicio.style.display = 'none';
+
+    btnLogout.style.display = 'inline-flex';
+    btnLogout.style.whiteSpace = 'nowrap';
+    btnLogout.style.flexShrink = '0';
+    btnLogout.style.width = 'auto';
+    btnLogout.style.overflow = 'visible';
 
     if (!btnLogout.dataset.bound) {
       btnLogout.dataset.bound = '1';
@@ -57,16 +75,18 @@ function configurarBotoesHeader() {
         try {
           await fetch('/MecaniQ/api/logout.php', {
             method: 'POST',
+            cache: 'no-store',
             credentials: 'same-origin'
           });
         } finally {
-          window.location.href = '/MecaniQ/account/login/index.html';
+          window.location.replace('/MecaniQ/account/login/index.html');
         }
       });
     }
   } else {
     if (btnLogin) btnLogin.style.display = '';
     if (btnCriarConta) btnCriarConta.style.display = '';
+    if (alvoInicio) alvoInicio.style.display = '';
     btnLogout.style.display = 'none';
   }
 }
