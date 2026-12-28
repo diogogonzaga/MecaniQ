@@ -2,20 +2,48 @@
 require_once 'bd/conecao_db.php';
 
 $distrito = isset($_GET['distrito']) ? trim($_GET['distrito']) : '';
+$servico  = isset($_GET['servico']) ? trim($_GET['servico']) : '';
 
-if ($distrito !== '') {
-    $sql = "SELECT id, name, address, mail, telefone, dias_disponiveis, hora_abertura, hora_fecho
-            FROM oficinas
-            WHERE address LIKE :distrito
-            ORDER BY name ASC";
+if ($distrito !== '' && $servico !== '') {
+    $sql = "SELECT o.id, o.name, o.address, o.mail, o.telefone, o.dias_disponiveis, o.hora_abertura, o.hora_fecho,
+                   s.nome AS servico_nome, s.preco
+            FROM oficinas o
+            LEFT JOIN servicos s ON s.oficina_id = o.id AND s.ativo = 1
+            WHERE o.address LIKE :distrito AND s.nome LIKE :servico
+            ORDER BY s.preco ASC, o.name ASC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        ':distrito' => '%' . $distrito . '%',
+        ':servico'  => '%' . $servico . '%',
+    ]);
+} elseif ($distrito !== '') {
+    $sql = "SELECT o.id, o.name, o.address, o.mail, o.telefone, o.dias_disponiveis, o.hora_abertura, o.hora_fecho,
+                   s.nome AS servico_nome, s.preco
+            FROM oficinas o
+            LEFT JOIN servicos s ON s.oficina_id = o.id AND s.ativo = 1
+            WHERE o.address LIKE :distrito
+            ORDER BY s.preco ASC, o.name ASC";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
         ':distrito' => '%' . $distrito . '%',
     ]);
+} elseif ($servico !== '') {
+    $sql = "SELECT o.id, o.name, o.address, o.mail, o.telefone, o.dias_disponiveis, o.hora_abertura, o.hora_fecho,
+                   s.nome AS servico_nome, s.preco
+            FROM oficinas o
+            LEFT JOIN servicos s ON s.oficina_id = o.id AND s.ativo = 1
+            WHERE s.nome LIKE :servico
+            ORDER BY s.preco ASC, o.name ASC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        ':servico' => '%' . $servico . '%',
+    ]);
 } else {
-    $sql = "SELECT id, name, address, mail, telefone, dias_disponiveis, hora_abertura, hora_fecho
-            FROM oficinas
-            ORDER BY name ASC";
+    $sql = "SELECT o.id, o.name, o.address, o.mail, o.telefone, o.dias_disponiveis, o.hora_abertura, o.hora_fecho,
+                   s.nome AS servico_nome, s.preco
+            FROM oficinas o
+            LEFT JOIN servicos s ON s.oficina_id = o.id AND s.ativo = 1
+            ORDER BY o.name ASC, s.preco ASC";
     $stmt = $pdo->query($sql);
 }
 
@@ -60,7 +88,7 @@ $oficinas = $stmt->fetchAll();
     <div class="workshops-container">
       <div class="workshops-header">
         <h1>Encontrar Mecânico</h1>
-        <p>Pesquise oficinas disponíveis na sua área de residência</p>
+        <p>Pesquise oficinas disponíveis e compare serviços e preços</p>
       </div>
 
       <div class="search-district-box">
@@ -72,6 +100,15 @@ $oficinas = $stmt->fetchAll();
               value="<?= htmlspecialchars($distrito, ENT_QUOTES, 'UTF-8') ?>"
               placeholder="Insira aqui o seu distrito:" 
               aria-label="Insira aqui o seu distrito"
+            >
+          </div>
+          <div class="search-input-wrapper">
+            <input 
+              type="text" 
+              name="servico" 
+              value="<?= htmlspecialchars($servico, ENT_QUOTES, 'UTF-8') ?>"
+              placeholder="Serviço (ex.: Revisão, Óleo):" 
+              aria-label="Serviço pretendido"
             >
           </div>
           <button type="submit" class="search-btn">
@@ -93,6 +130,12 @@ $oficinas = $stmt->fetchAll();
             <div class="workshop-info">
               <h2 class="workshop-name">Nome oficina: <span><?= htmlspecialchars($oficina['name'], ENT_QUOTES, 'UTF-8') ?></span></h2>
               <p class="workshop-address">Morada: <span><?= htmlspecialchars($oficina['address'], ENT_QUOTES, 'UTF-8') ?></span></p>
+              <?php if (!empty($oficina['servico_nome'])): ?>
+                <p class="workshop-service">Serviço: <span><?= htmlspecialchars($oficina['servico_nome'], ENT_QUOTES, 'UTF-8') ?></span></p>
+              <?php endif; ?>
+              <?php if ($oficina['preco'] !== null): ?>
+                <p class="workshop-price">Preço: <span><?= number_format((float) $oficina['preco'], 2, ',', '.') ?> €</span></p>
+              <?php endif; ?>
               <?php if (!empty($oficina['dias_disponiveis'])): ?>
                 <p class="workshop-days">Dias disponíveis: <span><?= htmlspecialchars($oficina['dias_disponiveis'], ENT_QUOTES, 'UTF-8') ?></span></p>
               <?php endif; ?>
@@ -110,8 +153,8 @@ $oficinas = $stmt->fetchAll();
         <?php endforeach; ?>
       <?php else: ?>
         <p class="no-workshops">
-          <?php if ($distrito !== ''): ?>
-            Não foram encontradas oficinas para "<?= htmlspecialchars($distrito, ENT_QUOTES, 'UTF-8') ?>".
+          <?php if ($distrito !== '' || $servico !== ''): ?>
+            Não foram encontradas oficinas para essa pesquisa.
           <?php else: ?>
             Ainda não existem oficinas registadas.
           <?php endif; ?>
